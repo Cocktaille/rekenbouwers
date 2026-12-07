@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Tafelbouwers</title>
+<style>
+:root{--y:#ffcf00;--r:#e3000b;--b:#0055bf;--g:#237841;--ink:#14213d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;font-family:"Trebuchet MS",Verdana,sans-serif;font-weight:700;color:#fff;background:#14213d radial-gradient(circle,#1b2d55 0 11px,transparent 12px) 0 0/40px 40px}
+main{width:100%;max-width:480px;margin:auto;padding:14px}
+h1{font-size:2.3rem;margin:.2em 0 .1em;color:var(--y);text-shadow:0 4px 0 var(--r);text-align:center}
+h2{margin:.3em 0;text-align:center}
+p{text-align:center;margin:.3em 0 .8em}
+button,select{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.big,.ghost,.num button,.seg button,.dp button{border:0;border-radius:12px;transition:transform .08s}
+.big:active,.num button:active,.seg button:active,.dp button:active,.tile:active{transform:translateY(3px)}
+.big{display:block;width:100%;margin:10px 0;padding:.6em;font-size:1.4rem;background:var(--y);color:#222;border-bottom:6px solid #b38f00}
+.big:disabled{opacity:.4}
+.ghost{display:block;width:100%;margin:8px 0;padding:.6em;font-size:1.1rem;background:var(--b);color:#fff;border-bottom:5px solid #003a82}
+#tiles,#stiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tile{aspect-ratio:1;font-size:1.6rem;border:0;border-bottom:6px solid #8a0007;border-radius:10px;background:#6b2a30;color:#fff;opacity:.85}
+.tile.on{background:var(--r);opacity:1;box-shadow:0 0 0 3px var(--y)}
+.seg{display:flex;gap:8px;margin:14px 0}
+.seg button{flex:1;padding:.7em .2em;background:#2a3f6e;color:#fff;border-bottom:5px solid #101c38}
+.seg button.on{background:var(--g);border-bottom-color:#13421f;box-shadow:0 0 0 3px var(--y)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
+select{padding:.4em;border-radius:8px;border:0;font-size:1.1rem}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top button{background:none;border:0;color:#fff;font-size:1rem;padding:.4em}
+#bricks{display:flex;gap:6px;justify-content:center;margin:6px 0;flex-wrap:wrap}
+#bricks i{width:30px;height:22px;border-radius:4px;background:#2a3f6e;position:relative}
+#bricks i.f{background:var(--y)}
+#bricks i.f:after{content:"";position:absolute;left:9px;top:-5px;width:12px;height:6px;border-radius:3px 3px 0 0;background:var(--y)}
+#qbox{background:#fff;color:var(--ink);border-radius:16px;padding:18px 10px;text-align:center;font-size:2.6rem;margin:10px 0;border-bottom:8px solid #b9c2d6}
+#a{display:inline-block;min-width:3ch;border-bottom:4px solid var(--b);color:var(--b)}
+#msg{min-height:2em;text-align:center;font-size:1.3rem}
+#msg.ok{color:#6dff9c}#msg.bad{color:#ffb3b3}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.num button{height:62px;font-size:1.7rem;background:var(--b);color:#fff;border-bottom:5px solid #003a82}
+.num .del{background:#6b2a30;border-bottom-color:#3d1519}
+.num .ok{background:var(--g);border-bottom-color:#13421f}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.st{font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;background:#fff5b8 radial-gradient(circle,#f3d95f 0 2px,transparent 2.5px) 0 0/10px 10px;color:#111;border-radius:6px;padding:6px;text-align:center;font-size:.85rem;border:3px solid #111;box-shadow:4px 4px 0 #111}
+.st svg{width:100%;height:auto;max-height:110px}
+.st.lock svg{filter:brightness(0) opacity(.18)}
+.ov>div{font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive}
+#info>div,#rew>div{background:#fff5b8 radial-gradient(circle,#f3d95f 0 2px,transparent 2.5px) 0 0/10px 10px;border:4px solid #111;box-shadow:6px 6px 0 #111;border-radius:8px}
+.st.lock{cursor:default}
+.ov{position:fixed;inset:0;background:rgba(10,18,40,.92);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov>div{background:#fff;color:var(--ink);border-radius:20px;padding:18px;width:100%;max-width:360px;text-align:center}
+.ov svg{width:150px;height:auto}
+#id{font-size:1.1rem;line-height:1.4;margin:.4em 0 1em}
+#in{color:var(--ink)}
+.ov h2{color:var(--r)}
+main:has(#snake:not([hidden])){max-width:640px}
+#cv{display:block;margin:0 auto;border-radius:10px;border:4px solid var(--y);touch-action:none;max-width:100%;width:min(608px,max(320px,calc((100vh - 190px) * 1.25)));height:auto}
+.dp{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:12px 0}
+.dp button{background:var(--b);color:#fff;font-size:1.6rem;border-bottom:5px solid #003a82}
+.dp .u{grid-column:2}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+/* titel in stripstijl */
+.tt{display:flex;flex-direction:column;align-items:center;margin:12px 6px 18px;transform:rotate(-2deg);text-shadow:none}
+.tt .w{display:flex;justify-content:center;line-height:1;animation:bob 2.8s ease-in-out infinite}
+.tt .w2{margin-top:-2px;animation-delay:-1.4s}
+.tt .w1{font-size:clamp(2.8rem,15vw,4rem)}
+.tt .w2{font-size:clamp(2rem,11vw,3rem)}
+.tt i{font-style:normal;display:inline-block;font-family:Impact,"Arial Black",sans-serif;font-weight:900;letter-spacing:.02em;color:var(--c);-webkit-text-stroke:.11em #111;paint-order:stroke fill;text-shadow:.08em .08em 0 #111;filter:drop-shadow(.035em 0 0 #fff) drop-shadow(-.035em 0 0 #fff) drop-shadow(0 .035em 0 #fff) drop-shadow(0 -.035em 0 #fff);transform:rotate(var(--r)) translateY(var(--y));animation:pop .55s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--n)*70ms)}
+@keyframes pop{from{transform:rotate(-50deg) translateY(-1.2em) scale(0);opacity:0}to{transform:rotate(var(--r)) translateY(var(--y)) scale(1);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.06em) scale(1.02)}}
+@media (prefers-reduced-motion:reduce){.tt i,.tt .w{animation:none}}
+.hello{display:flex;align-items:center;justify-content:center;gap:10px;margin:.2em 0 .2em;font-size:1.2rem}
+.hello svg{width:44px;height:auto}
+#plist{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:10px 0}
+.pc{position:relative}
+.pc .st{width:100%;cursor:pointer}
+.pc .st svg{max-height:90px}
+.pdel{position:absolute;top:-6px;right:-6px;min-width:30px;height:30px;padding:0 6px;border:0;border-radius:15px;background:#6b2a30;color:#fff;font-size:.85rem}
+#pform{background:#1d2d50;border-radius:12px;padding:12px;margin:10px 0}
+#pform label{display:block;margin-bottom:6px}
+#pname{width:100%;box-sizing:border-box;padding:.6em;border:0;border-radius:8px;font:inherit;font-size:1.2rem;margin-bottom:10px}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+.avs button{background:#fff;border:3px solid transparent;border-radius:8px;padding:2px}
+.avs button.on{border-color:var(--y);background:#fff5b8}
+.avs svg{width:100%;height:auto;display:block}
+#pmsg{min-height:1.4em;text-align:center}
+.big small{display:block;font-size:.85rem;font-weight:400;margin-top:2px}
+.big.blue{background:var(--b);color:#fff;border-bottom-color:#003a82}
+#tree{display:flex;flex-direction:column;align-items:center;margin:14px 0 8px}
+#tree svg{width:200px;height:46px;display:block}
+.tr2{display:flex;justify-content:space-between;width:200px}
+.tb{width:78px;height:78px;box-sizing:border-box;border-radius:12px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:2.6rem;border-bottom:8px solid #b9c2d6}
+.tb.q{color:var(--b);box-shadow:0 0 0 4px var(--y)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<section id="prof" class="scr" hidden>
+  <h1 class="tt" aria-label="Rekenbouwers"></h1>
+  <p>Wie speelt er?</p>
+  <div id="plist"></div>
+  <button class="ghost" id="padd">+ Nieuwe speler</button>
+  <div id="pform" hidden>
+    <label for="pname">Naam</label>
+    <input id="pname" maxlength="12" autocomplete="off">
+    <div>Kies je figuurtje</div>
+    <div class="avs" id="avs"></div>
+    <button class="big" id="pmake">Klaar</button>
+    <button class="ghost" id="pcancel">Annuleren</button>
+  </div>
+  <div class="seg">
+    <button id="pexp">Bewaar als bestand</button>
+    <button id="pimp">Laad bestand</button>
+  </div>
+  <input type="file" id="pfile" accept=".json,application/json" hidden>
+  <div id="pmsg" role="status"></div>
+</section>
+
+<section id="hub" class="scr" hidden>
+  <h1 class="tt" aria-label="Rekenbouwers"></h1>
+  <div class="hello" id="hello"></div>
+  <p>Wat wil je oefenen?</p>
+  <button class="big" id="gt">Tafelbouwers<small>Maal- en deeltafels</small></button>
+  <button class="big blue" id="gs">Splitsbouwers<small>Splitsen tot 10</small></button>
+  <button class="ghost alb" data-from="hub">Mijn album</button>
+  <button class="ghost" id="swap">Wissel speler</button>
+  <button class="ghost" id="chav">Naam of figuurtje wijzigen</button>
+</section>
+
+<section id="shome" class="scr" hidden>
+  <div class="top"><button id="stohub">&larr; Menu</button></div>
+  <h1 class="tt" aria-label="Splitsbouwers"></h1>
+  <p>Kies tot welk getal je splitst</p>
+  <div id="stiles"></div>
+  <div class="seg" id="presets">
+    <button data-up="5">Tot 5</button>
+    <button data-up="8">Tot 8</button>
+    <button data-up="10">Tot 10</button>
+  </div>
+  <button class="ghost" id="sall">Alles aan of uit</button>
+  <div class="seg" id="smodes">
+    <button data-m="split">Splitsen</button>
+    <button data-m="sum">Samen</button>
+    <button data-m="mix">Door elkaar</button>
+  </div>
+  <div class="row"><span>Sticker na</span>
+    <select id="sper" aria-label="Aantal juiste antwoorden per sticker">
+      <option>3</option><option>5</option><option>8</option><option>10</option>
+    </select>
+    <span>goede antwoorden</span></div>
+  <button class="big" id="sstart">Start</button>
+  <button class="ghost alb" data-from="shome">Mijn album</button>
+</section>
+
+<section id="home" class="scr" hidden>
+  <div class="top"><button id="tohub">&larr; Menu</button></div>
+  <h1 class="tt" aria-label="Tafelbouwers"></h1>
+  <p>Kies je tafels</p>
+  <div id="tiles"></div>
+  <button class="ghost" id="all">Alles aan of uit</button>
+  <div class="seg" id="modes">
+    <button data-m="maal">Maal</button>
+    <button data-m="deel">Deel</button>
+    <button data-m="mix">Door elkaar</button>
+  </div>
+  <div class="row"><span>Sticker na</span>
+    <select id="per" aria-label="Aantal juiste antwoorden per sticker">
+      <option>3</option><option>5</option><option>8</option><option>10</option>
+    </select>
+    <span>goede antwoorden</span></div>
+  <button class="big" id="start">Start</button>
+  <button class="ghost alb" data-from="home">Mijn album</button>
+</section>
+
+<section id="play" class="scr" hidden>
+  <div class="top"><button id="stop">&larr; Stoppen</button><span id="sc"></span></div>
+  <div id="bricks" aria-label="Voortgang naar volgende sticker"></div>
+  <div id="qbox"><span id="q"></span><span id="a"></span></div>
+  <div id="tree" hidden>
+    <div class="tb" id="tt"></div>
+    <svg viewBox="0 0 200 46" aria-hidden="true"><path d="M100 0L38 46M100 0L162 46" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+    <div class="tr2"><div class="tb" id="tl"></div><div class="tb" id="tr"></div></div>
+  </div>
+  <div id="msg" role="status"></div>
+  <div class="num" id="num"></div>
+</section>
+
+<section id="album" class="scr" hidden>
+  <div class="top"><button id="back">&larr; Terug</button></div>
+  <h2 id="atitle">Mijn album</h2>
+  <p>Tik op een sticker voor meer uitleg.</p>
+  <div id="grid"></div>
+</section>
+
+<section id="snake" class="scr" hidden>
+  <div class="top"><button id="sstop">&larr; Verder oefenen</button><span id="ss">0</span></div>
+  <canvas id="cv"></canvas>
+  <div class="dp">
+    <button class="u" data-d="0,-1" aria-label="Omhoog">&uarr;</button>
+    <button data-d="-1,0" aria-label="Links">&larr;</button>
+    <button data-d="0,1" aria-label="Omlaag">&darr;</button>
+    <button data-d="1,0" aria-label="Rechts">&rarr;</button>
+  </div>
+</section>
+
+</main>
+
+<div class="ov" id="rew" hidden><div>
+  <h2>Nieuwe sticker!</h2>
+  <div id="rf"></div>
+  <h3 id="rn"></h3>
+  <button class="big" id="rsnake">Speel Snake</button>
+  <button class="ghost" id="rskip">Overslaan</button>
+</div></div>
+
+<div class="ov" id="info" hidden><div>
+  <div id="if"></div>
+  <h2 id="in"></h2>
+  <p id="id"></p>
+  <button class="big" id="isnake">Speel Snake</button>
+  <button class="ghost" id="iclose">Sluiten</button>
+</div></div>
+
+<div class="ov" id="sover" hidden><div>
+  <h2>Klaar!</h2>
+  <p id="sres"></p>
+  <button class="big" id="again">Nog eens</button>
+  <button class="ghost" id="cont">Verder oefenen</button>
+</div></div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+const $=s=>document.querySelector(s), R=n=>Math.floor(Math.random()*n);
+const KEY='tafelbouwers';
+const DEFAULT_REWARD_COUNT=10;
+const newS=()=>({sel:[2,3],mode:'maal',per:DEFAULT_REWARD_COUNT,un:[],ssel:[2,3,4,5],smode:'split',sper:DEFAULT_REWARD_COUNT,rewardDefaultsVersion:1});
+let DB={v:2,cur:null,p:{}},S=newS();
+try{
+  const raw=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(raw&&raw.v===2&&raw.p)DB=raw;
+  else if(raw&&typeof raw==='object'){DB={v:2,cur:null,p:{p1:{name:'Jeff',av:'Superhond Max',s:raw},p2:{name:'Mille',av:'Babykat Mimi',s:{}}}}}  /* oude opslag zonder profielen */
+}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+function go(id){document.querySelectorAll('.scr').forEach(e=>e.hidden=e.id!==id)}
+
+/* ---------- stickers: eigen tekeningen in bouwsteen-stijl ---------- */
+const F=[
+ {n:'Robot Rex',c:'#e3000b',t:1},{n:'Robot Blip',c:'#0055bf',t:1},{n:'Robot Zap',c:'#ffcf00',t:1},{n:'Robot Mos',c:'#237841',t:1},
+ {n:'Kapitein Bliep',c:'#e3000b',t:1,a:'hero'},{n:'Robot Plof',c:'#0055bf',t:1,a:'plunger'},
+ {n:'Cyborg Rood',c:'#e3000b',t:5},{n:'Cyborg Blauw',c:'#0055bf',t:5},{n:'Cyborg Groen',c:'#3dff7a',t:5},
+ {n:'Politiehond Bobbie',c:'#0055bf',t:6,h:'#c9a36a',a:'cap'},{n:'Superhond Max',c:'#0055bf',t:6,h:'#f2f2f2',a:'cape',k:'#e3000b'},
+ {n:'Puppy Pip',c:'#ffcf00',t:6,h:'#6b3f1d',e:'#c9a36a'},{n:'Robothond Bolt',c:'#e3000b',t:6,a:'metal'},
+ {n:'Kat Slim',c:'#2b2b2b',t:7,h:'#555',a:'mask'},{n:'Kat Boris',c:'#6b7fa3',t:7,h:'#8fb8c8'},
+ {n:'Babykat Mimi',c:'#f08fbf',t:7,h:'#f2f2f2',a:'baby'},{n:'Professor Snorrebaard',c:'#237841',t:7,h:'#8a8f98',a:'glasses'},
+
+ // Honden
+ {n:'Speurhond Nox',c:'#5544a7',t:6,h:'#b58965',e:'#453024',extra:'vergrootglas',
+  d:'Nox vindt alles terug met zijn vergrootglas. Behalve het koekje dat hij zelf heeft opgegeten.'},
+ {n:'Brandweerhond Vonk',c:'#e3000b',t:6,h:'#f7eee3',e:'#383638',extra:'helm',
+  d:'Vonk rukt uit als er rook is. Bij de bakker ging hij al drie keer op bezoek voor een iets te krokante toast.'},
+ {n:'Piraat Boef',c:'#117579',t:6,h:'#c38457',e:'#774428',extra:'piratenhoed',
+  d:'Boef vaart op een schip met een bot op de vlag. Zijn schatkist zit vol piepspeeltjes.'},
+ {n:'Astronauthond Laika',c:'#7d50ba',t:6,h:'#e8be85',e:'#734528',extra:'ruimtehelm',
+  d:'Laika is onderweg naar de maan. Ze hoopt dat je daar ook kuilen kunt graven.'},
+ {n:'Bakker Woefel',c:'#d96b34',t:6,h:'#aa7045',e:'#613d32',extra:'koksmuts',
+  d:'Woefel bakt koekjes in de vorm van een bot. Hij proeft er altijd eentje voor de zekerheid.'},
+ {n:'Tuinier Takkie',c:'#427c40',t:6,h:'#d6a373',e:'#8a4c31',extra:'gieter',
+  d:'Takkie geeft elk plantje een naam. Zijn grootste zonnebloem heet Meneer Geel.'},
+ {n:'Dokter Waf',c:'#46a79b',t:6,h:'#f2dbc3',e:'#b6824b',extra:'dokterstas',
+  d:'Dokter Waf heeft voor elke zere poot een pleister. Op de pleisters staan regenboogbotjes.'},
+ {n:'Kapitein Plons',c:'#0079a7',t:6,h:'#b97b4d',e:'#593b2e',extra:'duikbril',
+  d:'Plons duikt naar de bodem van het zwembad. Daar verzamelt hij alle duikringen die de anderen missen.'},
+ {n:'Posthond Brief',c:'#d39017',t:6,h:'#dbac70',e:'#74523e',extra:'brief',
+  d:'Brief brengt de post tot aan je deur. Op zijn eigen brieven staat altijd een pootafdruk.'},
+ {n:'Skatehond Sprong',c:'#e8518a',t:6,h:'#f1e4ce',e:'#7a4d3e',extra:'skateboard',
+  d:'Sprong oefent elke dag op zijn skateboard. Zijn beste truc heet de dubbele kwispel.'},
+ {n:'Sneeuwhond Brr',c:'#298cc4',t:6,h:'#e6edf2',e:'#91a3bd',extra:'sjaal',
+  d:'Brr bouwt sneeuwhonden met wortels als neus. Zelf draagt hij een extra lange sjaal.'},
+
+ // Katten
+ {n:'Goochelkat Miro',c:'#6539a3',t:7,h:'#b395d3',extra:'hogehoed',
+  d:'Miro haalt bollen wol uit zijn hoge hoed. Soms springt er een bol terug in.'},
+ {n:'Bergkat Kiki',c:'#ea7653',t:7,h:'#b7aa9e',extra:'klimtouw',
+  d:'Kiki klimt tot waar de wolken beginnen. Boven deelt ze haar boterhammen met de vogels.'},
+ {n:'Stoere Snor',c:'#3852a7',t:7,h:'#b36a42',extra:'gitaar',
+  d:'Snor speelt gitaar op het dak. De duiven vormen zijn achtergrondkoor.'},
+ {n:'Schilder Spetter',c:'#298e83',t:7,h:'#fff0df',extra:'palet',
+  d:'Spetter schildert de muren van haar atelier. Haar eigen vacht krijgt soms per ongeluk een likje verf.'},
+ {n:'Nachtkat Luna',c:'#43336d',t:7,h:'#414662',extra:'maan',
+  d:'Luna telt sterren als ze niet kan slapen. Bij zeven begint ze meestal al te spinnen.'},
+ {n:'Koningin Miauw',c:'#be4073',t:7,h:'#e7ba77',extra:'kroon',
+  d:'Miauw regeert over een kasteel van kussens. Elke bezoeker krijgt een eigen dutjesplek.'},
+ {n:'Bouwer Blok',c:'#df941b',t:7,h:'#a79d8f',extra:'hamer',
+  d:'Blok bouwt hutjes voor buurtkatten. Elk hutje krijgt een geheime deur op maat van de staart.'},
+ {n:'Trommelkat Roef',c:'#d44550',t:7,h:'#dfaa66',extra:'trommel',
+  d:'Roef opent de buurtstoet met zijn trommel. Zelfs de honden lopen mee in de maat.'},
+ {n:'Boekenkat Puk',c:'#2a8b61',t:7,h:'#c6bda8',a:'glasses',extra:'boek',
+  d:'Puk leest voor uit boeken vol avontuur. Soms is het verhaal zo spannend dat haar staart rechtop staat.'},
+ {n:'Donderkat Trix',c:'#3a55af',t:7,h:'#889cba',a:'mask',extra:'bliksem',
+  d:'Trix flitst door de stad als het onweert. Ze brengt verdwaalde kittens veilig naar huis.'},
+ {n:'Feestkat Fiep',c:'#ca4aa2',t:7,h:'#f6ceac',extra:'feesthoed',
+  d:'Fiep blaast alle verjaardagskaarsjes in één keer uit. Daarna serveert ze taart in de vorm van een muis.'},
+
+ // Robots en cyborgs
+ {n:'Robot Wafel',c:'#d59038',t:1,extra:'wafel',
+  d:'Wafel bakt vierkante wafels uit zijn buik. Iedereen wil de eerste met poedersuiker.'},
+ {n:'Robot Pixel',c:'#2ebba6',t:1,extra:'controller',
+  d:'Pixel zit vol lampjes en knopjes. Met zijn afstandsbediening zet hij zichzelf soms per ongeluk op pauze.'},
+ {n:'Schoonrobot Sop',c:'#3bb8da',t:1,extra:'bellen',
+  d:'Sop maakt alles schoon met zeepbellen. Als hij niest, is ineens de hele kamer afgewassen.'},
+ {n:'Robot Biepboem',c:'#f17526',t:1,extra:'koptelefoon',
+  d:'Biepboem tikt de maat met zijn metalen voeten. Als je goed luistert, hoor je een liedje in zijn gepiep.'},
+ {n:'Robot Magneet',c:'#e54f64',t:1,extra:'magneet',
+  d:'Magneet raapt verloren paperclips op. Hij maakt er kleine beeldjes van voor zijn vrienden.'},
+ {n:'Robot Raket',c:'#fa7a39',t:1,extra:'raketmotor',
+  d:'Raket zoeft op zijn rugmotor naar school. Voor de landing zoekt hij altijd eerst een leeg grasveld.'},
+ {n:'Robot Rits',c:'#6d62bb',t:1,extra:'rits',
+  d:'Rits bewaart zijn gereedschap in een buikzak. De kleinste schroefjes stopt hij in zijn geheime vakje.'},
+ {n:'Robot Bloei',c:'#4dac67',t:1,extra:'bloem',
+  d:'Op het hoofd van Bloei groeit een bloem. Hij draait mee met de zon zodat ze genoeg licht krijgt.'},
+ {n:'Cyborg Koper',c:'#e68a48',t:5,extra:'sleutel',
+  d:'Koper kan bijna elke kapotte machine maken. Alleen zijn wekker laat hij expres stuk.'},
+ {n:'Cyborg Prisma',c:'#a671e5',t:5,extra:'prisma',
+  d:'Prisma buigt licht om tot regenbogen. Zelfs op de donkerste dag maakt zij een kleurenspoor.'},
+ {n:'Cyborg Radar',c:'#4ed1e0',t:5,extra:'radar',
+  d:'Radar zoekt naar schepen die de weg kwijt zijn. Op zijn scherm ziet hij soms ook een school vissen.'}
+];
+const OLD=['Rode Ninja', 'Blauwe Ninja', 'Groene Ninja', 'Zwarte Ninja', 'Witte Ninja', 'Gouden Ninja', 'Robot Rex', 'Robot Blip', 'Robot Zap', 'Robot Mos', 'Vuurdraak', 'Jungledraak', 'Ijsdraak', 'Gouddraak', 'Boself', 'Waterelf', 'Zonne-elf', 'Hobbit Bram', 'Hobbit Fien', 'Cyborg Rood', 'Cyborg Blauw', 'Cyborg Groen', 'Politiehond Bobbie', 'Superhond Max', 'Puppy Pip', 'Robothond Bolt', 'Kat Slim', 'Kat Boris', 'Babykat Mimi', 'Professor Snorrebaard'];
+const D={
+'Robot Rex':'Een stoere robot met een rood hart van gloeiende bouwstenen. Hij telt sneller dan een rekenmachine.',
+'Robot Blip':'Blip piept en blipt de hele dag. Dat is zijn manier van praten, en hij is altijd vrolijk.',
+'Robot Zap':'Zap zit vol energie en laadt zichzelf op met zonlicht. Hij kan niet stilstaan.',
+'Robot Mos':'Mos staat al zo lang in het bos dat er mos op zijn schouders groeit. Hij is rustig en vriendelijk.',
+'Kapitein Bliep':'Een robot-superheld met rode cape en een grappige onderbroek over zijn pak. Hij redt de dag, en lacht zelf het hardst om zijn outfit.',
+'Robot Plof':'Plof heeft een ontstopper op zijn hoofd als hoedje. Het is zijn favoriete accessoire, en hij is er supertrots op.',
+'Cyborg Rood':'Half mens, half machine, met één gloeiend rood oog. Hij is streng, maar helpt altijd de zwakkeren.',
+'Cyborg Blauw':'Deze cyborg kijkt met een koel blauw oog. Hij scant alles en vindt elke fout in een som.',
+'Politiehond Bobbie':'Bobbie zorgt dat iedereen veilig is in de stad. Zijn neus ruikt elk raadsel, en hij fluit nooit vals.',
+'Superhond Max':'Met zijn rode cape vliegt Max over de daken. Hij redt katten uit bomen, en soms ook uit de lucht.',
+'Puppy Pip':'Pip is nog heel klein, maar wil al een held zijn. Hij struikelt over zijn eigen oren en staat telkens weer op.',
+'Robothond Bolt':'Bolt is een hond van metaal met een rood alarmlicht. Hij kan nooit moe worden, alleen een beetje roestig.',
+'Kat Slim':'Slim draagt een masker en bedenkt sluwe plannetjes. Meestal loopt het mis, en dan kijkt hij heel onschuldig.',
+'Kat Boris':'Boris is grof van buiten, maar heeft stiekem een zachte kant. Hij houdt van melk en dutjes in de zon.',
+'Babykat Mimi':'Mimi is de kleinste kat van allemaal. Ze brabbelt, speelt met bollen wol en vindt alles een groot avontuur.',
+'Professor Snorrebaard':'Een slimme kat met een bril en grote snorharen. Hij bouwt gekke uitvindingen, die soms zelfs werken.',
+'Cyborg Groen':'Een cyborg met een felgroen oog dat in het donker gloeit. Zijn missie: alle tafels foutloos kennen.'
+};
+/* Extra onderdelen voor de nieuwe figuren, in dezelfde SVG-coördinaten als het lijf. */
+const extraArt={
+  vergrootglas:`<path d="M80 89l7-15" stroke-width="5"/><circle cx="91" cy="67" r="10" fill="#abe9f1"/><path d="M87 64q2-4 5-4" stroke="#fff" fill="none"/>`,
+  helm:`<path d="M29 12Q29-10 50-10t21 22l7 5H22z" fill="#e3000b"/><path d="M47-5h6v15h-6z" fill="#ffcf00"/>`,
+  piratenhoed:`<path d="M15 5q11 6 19-9 16-14 32 0 8 15 19 9-5 17-35 9-30 8-35-9z" fill="#2c2539"/><path d="M44 6l12 5m0-5-12 5" stroke="#fff"/>`,
+  ruimtehelm:`<circle cx="50" cy="22" r="37" fill="#acf0ff" fill-opacity=".26"/><path d="M24 13q4-12 14-16" fill="none" stroke="#fff" stroke-width="4"/><path d="M26 50q24 10 48 0l-3 10H29z" fill="#e3e7f2"/>`,
+  koksmuts:`<path d="M30 12V3q-11-3-7-12 4-8 15-3 12-10 24 0 11-5 15 3 4 9-7 12v9z" fill="#fff"/><path d="M30 6h40" fill="none"/>`,
+  gieter:`<path d="M86 81q-12-9-13 3t10 10M95 85l7-8v10l-7 8" fill="#ffcf00"/><rect x="83" y="79" width="13" height="19" rx="4" fill="#ffcf00"/>`,
+  dokterstas:`<path d="M81 86v-5h13v5" fill="none"/><rect x="76" y="86" width="24" height="21" rx="4" fill="#fff"/><path d="M88 91v11m-5-6h10" stroke="#e3000b" stroke-width="3"/>`,
+  duikbril:`<rect x="27" y="13" width="46" height="19" rx="7" fill="#57d4ee" fill-opacity=".55" stroke-width="4"/><path d="M50 14v17M72 33h9V8h7" fill="none" stroke-width="4"/>`,
+  brief:`<rect x="73" y="79" width="28" height="19" rx="2" fill="#fff4cc"/><path d="m74 81 13 9 13-9" fill="none"/><circle cx="87" cy="90" r="2" fill="#df5342" stroke="none"/>`,
+  skateboard:`<rect x="76" y="65" width="14" height="46" rx="7" fill="#68d67f" transform="rotate(-16 83 88)"/><circle cx="75" cy="72" r="4" fill="#ffcf00"/><circle cx="85" cy="105" r="4" fill="#ffcf00"/>`,
+  sjaal:`<path d="M28 52q22 7 44 0v9q-8 4-13 3l7 18-11 4-9-20q-11 0-18-5z" fill="#e84b67"/><path d="m54 74 9-4" stroke="#fff"/>`,
+  hogehoed:`<path d="M34 10l-5-23h42l-5 23z" fill="#292336"/><path d="M33 1h34l-1 9H34z" fill="#a755df"/><rect x="24" y="9" width="52" height="5" rx="2" fill="#292336"/>`,
+  klimtouw:`<ellipse cx="85" cy="90" rx="13" ry="17" fill="none" stroke="#bd7738" stroke-width="6"/><ellipse cx="86" cy="90" rx="8" ry="15" fill="none" stroke="#ffc67f" stroke-width="3"/>`,
+  gitaar:`<path d="M39 71q-15-9-20 1-7 9 10 23 10 7 16-4l5-8 34-28-5-7-34 28z" fill="#e8593e"/><path d="m35 83 45-31" fill="none" stroke="#fff3cd"/><circle cx="36" cy="83" r="4" fill="#282329"/>`,
+  palet:`<path d="M75 83q18-10 24 1 4 9-6 15-15 9-21-3-4-7 3-13z" fill="#f3bd82"/><circle cx="78" cy="89" r="3" fill="#e64a4b" stroke="none"/><circle cx="85" cy="85" r="3" fill="#3991db" stroke="none"/><circle cx="93" cy="88" r="3" fill="#2d9962" stroke="none"/><circle cx="88" cy="96" r="2.5" fill="#fff" stroke="none"/>`,
+  maan:`<path d="M87 54a12 12 0 1 0 13 16 11 11 0 0 1-13-16z" fill="#ffdf58"/><path d="M77 72v5m-2.5-2.5h5" stroke="#fff"/>`,
+  kroon:`<path d="m31 1 10 5 9-14 9 14 10-5-3 15H34z" fill="#ffcf00"/><circle cx="50" cy="10" r="3" fill="#ea4384"/>`,
+  hamer:`<path d="m81 92 8-28" stroke="#3b241d" stroke-width="6"/><rect x="78" y="61" width="21" height="10" rx="2" fill="#afb9cc" transform="rotate(18 89 66)"/>`,
+  trommel:`<path d="M32 64h36v23q-18 10-36 0z" fill="#ffcf00"/><path d="m34 68 8 19 8-18 8 18 8-19" fill="none" stroke="#e3000b"/><ellipse cx="50" cy="65" rx="18" ry="6" fill="#fff8e4"/>`,
+  boek:`<path d="M50 77q-12-8-26-4v19q15-3 26 4 11-7 26-4V73q-14-4-26 4z" fill="#fff5c9"/><path d="M50 77v19m-20-15 14 2m12 0 14-2" fill="none"/>`,
+  bliksem:`<path d="M49 56h13l-9 12h10L44 86l5-13H38z" fill="#ffcf00"/><path d="M88 61l7-5m-7 14 9 2" stroke="#ffcf00" stroke-width="3"/>`,
+  feesthoed:`<path d="M37 12l18-25 9 27z" fill="#ffcf00"/><path d="m44 3 15 1m-20 6 23 1" stroke="#e8518a"/><circle cx="55" cy="-12" r="3.5" fill="#e8518a"/>`,
+  wafel:`<rect x="36" y="58" width="28" height="21" rx="4" fill="#f1ad53"/><path d="M43 60v17m7-17v17m7-17v17M38 65h24m-24 7h24" stroke="#a6622a" stroke-width="1.5"/>`,
+  controller:`<path d="M35 69h30l8 13q3 7-5 7l-10-6H42l-10 6q-8 0-5-7z" fill="#344963"/><path d="M36 77h8m-4-4v8" stroke="#fff"/><circle cx="61" cy="76" r="2.5" fill="#fd5d75" stroke="none"/><circle cx="65" cy="80" r="2.5" fill="#ffcf00" stroke="none"/>`,
+  bellen:`<circle cx="87" cy="79" r="10" fill="#bff3fb"/><circle cx="95" cy="59" r="7" fill="#d5ddff"/><circle cx="83" cy="47" r="5" fill="#fac5f2"/><path d="M84 76l2-2m7-15 2-2" stroke="#fff"/>`,
+  koptelefoon:`<path d="M23 18q-1-25 27-25t27 25" fill="none" stroke="#222" stroke-width="5"/><rect x="18" y="18" width="11" height="19" rx="4" fill="#f17526"/><rect x="71" y="18" width="11" height="19" rx="4" fill="#f17526"/>`,
+  magneet:`<path d="M76 69v12a11 11 0 0 0 22 0V69h-7v12a4 4 0 0 1-8 0V69z" fill="#e54f64"/><path d="M76 69h7v7h-7zm15 0h7v7h-7z" fill="#c6d5e0"/>`,
+  raketmotor:`<path d="m78 86 5 20 7-20zM10 86l5 20 7-20z" fill="#ffcf00"/><path d="M11 68q5-10 10 0v19H11zm67 0q5-10 11 0v19H78z" fill="#f17526"/>`,
+  rits:`<rect x="37" y="57" width="26" height="24" rx="3" fill="#6d62bb"/><path d="M49 58v22m3-22v22m-3-18h3m-3 5h3m-3 5h3m-3 5h3" stroke="#eee" stroke-width="1.5"/><rect x="48" y="58" width="6" height="8" rx="1" fill="#ffcf00"/>`,
+  bloem:`<path d="M51-3q3-10 13-9" stroke="#268843" fill="none"/><path d="M54-6q-12 1-10-9 9 0 10 9z" fill="#67bd6c"/><path d="M64-12q-8-4-2-8 4-2 6 3 5-4 7 1 1 5-5 5 3 5-2 6-5 1-4-7z" fill="#ee7cab" transform="translate(0 3)"/><circle cx="67" cy="-10" r="2.5" fill="#ffcf00" stroke="none"/>`,
+  sleutel:`<path d="M81 89l7-16q-5-7 2-13l1 7 6 2 4-6q3 11-7 12l-7 17z" fill="#c5d2d9"/>`,
+  prisma:`<path d="M76 83l12-17 11 17z" fill="#b893f0"/><path d="m86 77 17-5m-17 7 17 1m-17 1 17 6" fill="none" stroke="#ffcf00" stroke-width="1.5"/>`,
+  radar:`<path d="M50 3v-12m-5 12h10" fill="none"/><path d="M39-14q15-5 23 5-15 10-23-5z" fill="#4ed1e0"/><circle cx="52" cy="-11" r="3" fill="#e4feff"/>`
+};
+function fig(f){
+  const c=f.c,d='#222',y='#ffcf00';let h,pre='';
+  if(f.t==0)h=`<rect x="31" y="12" width="38" height="38" rx="9" fill="${c}"/><rect x="36" y="26" width="28" height="13" rx="3" fill="${y}"/><circle cx="43" cy="32" r="2.5" fill="${d}"/><circle cx="57" cy="32" r="2.5" fill="${d}"/>`;
+  else if(f.t==1)h=`<rect x="31" y="14" width="38" height="34" rx="4" fill="#b8c0c8"/><rect x="37" y="25" width="10" height="8" fill="${c}"/><rect x="53" y="25" width="10" height="8" fill="${c}"/><rect x="40" y="39" width="20" height="4" fill="${d}"/><rect x="48" y="4" width="4" height="10" fill="#b8c0c8"/><circle cx="50" cy="5" r="4" fill="${c}"/>`;
+  else if(f.t==2)h=`<polygon points="33,22 36,4 45,16" fill="#f2f2f2"/><polygon points="67,22 64,4 55,16" fill="#f2f2f2"/><rect x="31" y="14" width="38" height="36" rx="12" fill="${c}"/><circle cx="42" cy="29" r="4" fill="#fff"/><circle cx="58" cy="29" r="4" fill="#fff"/><circle cx="43" cy="30" r="2" fill="${d}"/><circle cx="57" cy="30" r="2" fill="${d}"/><circle cx="44" cy="42" r="2" fill="${d}"/><circle cx="56" cy="42" r="2" fill="${d}"/>`;
+  else if(f.t==3){const hc=f.h||'#e8d27a';h=`<polygon points="32,26 20,22 32,38" fill="#f6d7a7"/><polygon points="68,26 80,22 68,38" fill="#f6d7a7"/><rect x="32" y="16" width="36" height="34" rx="10" fill="#f6d7a7"/><path d="M29 30 Q29 8 50 8 Q71 8 71 30 L66 30 Q64 18 50 18 Q36 18 34 30Z" fill="${hc}"/><rect x="29" y="28" width="6" height="22" rx="3" fill="${hc}"/><rect x="65" y="28" width="6" height="22" rx="3" fill="${hc}"/><circle cx="43" cy="32" r="2.5" fill="${d}"/><circle cx="57" cy="32" r="2.5" fill="${d}"/><path d="M44 42 Q50 46 56 42" stroke="${d}" fill="none" stroke-width="2"/>`}
+  else if(f.t==4){const hc=f.h||'#6b3f1d';h=`<circle cx="31" cy="32" r="5" fill="#f1c99a"/><circle cx="69" cy="32" r="5" fill="#f1c99a"/><rect x="31" y="15" width="38" height="35" rx="16" fill="#f1c99a"/><circle cx="36" cy="16" r="8" fill="${hc}"/><circle cx="50" cy="12" r="9" fill="${hc}"/><circle cx="64" cy="16" r="8" fill="${hc}"/><circle cx="43" cy="32" r="2.5" fill="${d}"/><circle cx="57" cy="32" r="2.5" fill="${d}"/><path d="M43 41 Q50 47 57 41" stroke="${d}" fill="none" stroke-width="2"/><circle cx="50" cy="68" r="3" fill="${y}"/><circle cx="50" cy="80" r="3" fill="${y}"/>`}
+  else if(f.t==5)h=`<rect x="31" y="12" width="38" height="38" rx="6" fill="#b8c0c8"/><circle cx="42" cy="28" r="6" fill="#222"/><circle cx="58" cy="28" r="6" fill="${c}"/><circle cx="58" cy="28" r="2.5" fill="#fff"/><rect x="46" y="34" width="8" height="5" fill="#7d8791"/><rect x="38" y="41" width="24" height="7" rx="2" fill="#222"/><path d="M44 41v7M50 41v7M56 41v7" stroke="#b8c0c8" stroke-width="1.5"/>`;
+  else if(f.t==6){
+    const metal=f.a=='metal',fc=metal?'#b8c0c8':(f.h||'#c9a36a'),ec=metal?'#7d8791':(f.e||'#6b3f1d'),eye=metal?c:d;
+    if(f.a=='cape')pre=`<polygon points="26,52 74,52 88,114 12,114" fill="${f.k}"/>`;
+    h=`<rect x="22" y="16" width="14" height="30" rx="7" fill="${ec}"/><rect x="64" y="16" width="14" height="30" rx="7" fill="${ec}"/><rect x="31" y="14" width="38" height="36" rx="14" fill="${fc}"/><rect x="37" y="29" width="26" height="19" rx="9" fill="${metal?'#dfe4e8':'#f6e7c8'}"/><circle cx="50" cy="34" r="4" fill="${d}"/><circle cx="42" cy="25" r="5.5" fill="#fff"/><circle cx="58" cy="25" r="5.5" fill="#fff"/><circle cx="43.5" cy="26" r="2.6" fill="${eye}" stroke="none"/><circle cx="56.5" cy="26" r="2.6" fill="${eye}" stroke="none"/><path d="M45 42 Q50 47 55 42" stroke="${d}" fill="none" stroke-width="2"/>${metal?'':'<path d="M46 44 Q50 56 54 44Z" fill="#f4a6b8"/>'}`;
+    if(metal)h+=`<rect x="48" y="2" width="4" height="12" fill="#b8c0c8"/><circle cx="50" cy="3" r="4" fill="${c}"/>`;
+    if(f.a=='cap')h+=`<rect x="30" y="6" width="40" height="11" rx="3" fill="${c}"/><rect x="44" y="9" width="12" height="5" fill="${y}"/><rect x="33" y="16" width="34" height="4" rx="2" fill="${d}"/>`;
+  }
+  else{
+    const fc=f.h||'#888',baby=f.a=='baby';
+    h=`<polygon points="32,24 33,2 47,16" fill="${fc}"/><polygon points="68,24 67,2 53,16" fill="${fc}"/><polygon points="35,18 36,8 43,16" fill="#f4a6b8"/><polygon points="65,18 64,8 57,16" fill="#f4a6b8"/><rect x="31" y="14" width="38" height="36" rx="13" fill="${fc}"/>`;
+    if(f.a=='mask')h+=`<rect x="32" y="22" width="36" height="13" rx="5" fill="${d}"/>`;
+    const er=baby?5.5:4.6;
+    h+=`<circle cx="42" cy="29" r="${er}" fill="${y}"/><circle cx="58" cy="29" r="${er}" fill="${y}"/><ellipse cx="42" cy="29" rx="1.5" ry="${er-.8}" fill="${d}" stroke="none"/><ellipse cx="58" cy="29" rx="1.5" ry="${er-.8}" fill="${d}" stroke="none"/><polygon points="47,37 53,37 50,41" fill="#f4a6b8"/><path d="M50 41 Q46 46 42 43M50 41 Q54 46 58 43" stroke="${d}" fill="none" stroke-width="1.6"/><path d="M33 38h-9M33 42h-8M67 38h9M67 42h8" stroke="${d}" stroke-width="1.4"/>`;
+    if(baby)h+=`<circle cx="50" cy="13" r="4" fill="${y}"/>`;
+    if(f.a=='glasses')h+=`<circle cx="42" cy="29" r="7" fill="none" stroke="${d}" stroke-width="2"/><circle cx="58" cy="29" r="7" fill="none" stroke="${d}" stroke-width="2"/><path d="M49 29h2" stroke="${d}" stroke-width="2"/>`;
+  }
+  if(f.t==1&&f.a=='plunger')h+=`<rect x="48" y="6" width="4" height="9" fill="#8a5a2b"/><rect x="40" y="0" width="20" height="8" rx="4" fill="#e3000b"/>`;
+  if(f.t==1&&f.a=='hero')pre=`<polygon points="26,52 74,52 88,114 12,114" fill="#e3000b"/>`;
+  const body=(f.t==1||f.t==5||f.a=='metal')?'#7d8791':c;
+  return `<svg viewBox="-6 -18 112 142" aria-hidden="true" stroke="#111" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${pre}<rect x="32" y="88" width="16" height="28" rx="3" fill="${d}"/><rect x="52" y="88" width="16" height="28" rx="3" fill="${d}"/><rect x="26" y="50" width="48" height="40" rx="5" fill="${body}"/>${(f.t==1||f.t==5||f.a=='metal')?`<rect x="40" y="60" width="20" height="14" fill="${c}"/>`:''}${f.a=='hero'?`<path d="M26 84h48v8l-6 8h-12l-6-8-6 8h-12l-6-8z" fill="#f2f2f2"/>`:''}<rect x="12" y="54" width="14" height="30" rx="6" fill="${body}"/><rect x="74" y="54" width="14" height="30" rx="6" fill="${body}"/><circle cx="19" cy="88" r="6" fill="${y}"/><circle cx="81" cy="88" r="6" fill="${y}"/><g transform="translate(50 50) scale(1.28) translate(-50 -50)">${h}</g>${extraArt[f.extra]||''}</svg>`;
+}
+
+function clean(s){
+  const d=Object.assign(newS(),s||{});
+  // Werk de vorige standaardwaarden eenmalig bij, met behoud van andere keuzes.
+  if(!s?.rewardDefaultsVersion){
+    if(d.per===5)d.per=DEFAULT_REWARD_COUNT;
+    if(d.sper===3)d.sper=DEFAULT_REWARD_COUNT;
+    d.rewardDefaultsVersion=1;
+  }
+  d.un=[...new Set((d.un||[]).map(x=>typeof x==='number'?OLD[x]:x))].filter(n=>F.some(f=>f.n===n));
+  return d;
+}
+Object.values(DB.p).forEach(p=>{p.s=clean(p.s);if(!F.some(f=>f.n===p.av))p.av='Robot Rex'});
+save();
+function use(id){DB.cur=id;S=DB.p[id].s;save()}
+if(DB.cur&&DB.p[DB.cur])S=DB.p[DB.cur].s;
+const has=i=>S.un.includes(F[i].n);
+
+/* ---------- titel ---------- */
+function mkTitle(el,a,b){
+  const col=['#e3000b','#ffcf00','#0055bf','#237841'],rot=[-9,6,-6,8,-7,5,-8,7],ys=['0','.1em','-.08em','.08em','-.03em'];
+  let k=0;
+  const word=(t,c)=>`<span class="w ${c}">`+[...t].map(L=>{const n=k++;return `<i aria-hidden="true" style="--n:${n};--c:${col[n%4]};--r:${rot[n%8]}deg;--y:${ys[n%5]}">${L}</i>`}).join('')+'</span>';
+  el.innerHTML=word(a,'w1')+word(b,'w2');
+}
+mkTitle($('#hub h1'),'REKEN','BOUWERS');
+mkTitle($('#home h1'),'TAFEL','BOUWERS');
+mkTitle($('#shome h1'),'SPLITS','BOUWERS');
+const albLabel=()=>document.querySelectorAll('.alb').forEach(b=>b.textContent=`Mijn album (${S.un.length}/${F.length})`);
+document.querySelectorAll('.alb').forEach(b=>b.onclick=()=>album(b.dataset.from));
+
+/* ---------- menu ---------- */
+function hub(){
+  go('hub');albLabel();
+  const h=$('#hello'),pr=DB.p[DB.cur];
+  h.innerHTML=fig(F.find(f=>f.n===pr.av)||F[0]);
+  const sp=document.createElement('span');sp.textContent=`Hallo ${pr.name}!`;h.append(sp);
+}
+$('#swap').onclick=()=>prof();
+$('#chav').onclick=()=>{prof();openForm(DB.cur)};
+$('#pcancel').onclick=()=>pedit?hub():prof();
+mkTitle($('#prof h1'),'REKEN','BOUWERS');
+
+/* ---------- spelers ---------- */
+let pav='Robot Rex';
+function prof(){
+  go('prof');$('#pmsg').textContent='';
+  pedit=null;$('#plist').hidden=$('#padd').hidden=false;
+  const l=$('#plist');l.innerHTML='';
+  Object.entries(DB.p).forEach(([id,p])=>{
+    const w=document.createElement('div');w.className='pc';
+    const b=document.createElement('button');b.className='st';
+    b.innerHTML=fig(F.find(f=>f.n===p.av)||F[0]);
+    const nm=document.createElement('div');nm.textContent=p.name;
+    const sm=document.createElement('small');sm.textContent=`${p.s.un.length}/${F.length} stickers`;
+    nm.append(document.createElement('br'),sm);b.append(nm);
+    b.onclick=()=>{use(id);hub()};
+    const d=document.createElement('button');d.className='pdel';d.textContent='✕';d.setAttribute('aria-label','Verwijder '+p.name);
+    let armed=0;
+    d.onclick=()=>{
+      if(!armed){armed=1;d.textContent='Zeker?';setTimeout(()=>{armed=0;d.textContent='✕'},3000)}
+      else{delete DB.p[id];if(DB.cur===id)DB.cur=null;save();prof()}
+    };
+    w.append(b,d);l.append(w);
+  });
+  $('#pform').hidden=!!Object.keys(DB.p).length;
+  if(!$('#pform').hidden)openForm();
+}
+let pedit=null;
+function openForm(id){
+  pedit=id||null;
+  $('#pform').hidden=false;
+  $('#plist').hidden=$('#padd').hidden=!!pedit;
+  $('#pname').value=pedit?DB.p[pedit].name:'';
+  pav=pedit?DB.p[pedit].av:F[R(F.length)].n;drawAv();
+}
+function drawAv(){
+  const a=$('#avs');a.innerHTML='';
+  F.forEach(f=>{
+    const b=document.createElement('button');b.innerHTML=fig(f);b.setAttribute('aria-label',f.n);
+    b.className=f.n===pav?'on':'';
+    b.onclick=()=>{pav=f.n;drawAv()};a.append(b);
+  });
+}
+$('#padd').onclick=()=>openForm();
+$('#pmake').onclick=()=>{
+  const id='p'+Date.now(),n=($('#pname').value.trim()||(pedit?DB.p[pedit].name:'Speler '+(Object.keys(DB.p).length+1))).slice(0,12);
+  if(pedit){DB.p[pedit].name=n;DB.p[pedit].av=pav;save();hub();return}
+  DB.p[id]={name:n,av:pav,s:newS()};use(id);hub();
+};
+$('#pexp').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:'application/json'}));
+  a.download='rekenbouwers-spelers.json';document.body.append(a);a.click();a.remove();
+  $('#pmsg').textContent='Bestand bewaard. Zet het op een ander toestel via "Laad bestand".';
+};
+$('#pimp').onclick=()=>$('#pfile').click();
+$('#pfile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{
+    const raw=JSON.parse(t);
+    if(!raw||!raw.p||typeof raw.p!=='object')throw 0;
+    let n=0;
+    Object.values(raw.p).forEach(p=>{
+      if(!p||typeof p.name!=='string')return;
+      const imp={name:p.name.slice(0,12),av:F.some(x=>x.n===p.av)?p.av:'Robot Rex',s:clean(p.s)};
+      const old=Object.values(DB.p).find(q=>q.name===imp.name);
+      if(old){old.s.un=[...new Set([...old.s.un,...imp.s.un])]}   /* zelfde naam: stickers samenvoegen */
+      else DB.p['p'+Date.now()+n]=imp;
+      n++;
+    });
+    save();prof();$('#pmsg').textContent=`${n} speler(s) geladen.`;
+  }).catch(()=>{$('#pmsg').textContent='Dat bestand kan ik niet lezen.'});
+  e.target.value='';
+};
+function start(){
+  if(!Object.keys(DB.p).length){
+    DB.p.p1={name:'Jeff',av:'Superhond Max',s:newS()};
+    DB.p.p2={name:'Mille',av:'Babykat Mimi',s:newS()};
+    save();
+  }
+  const ids=Object.keys(DB.p);
+  if(ids.length===1){use(ids[0]);hub()}else prof();
+}
+$('#gt').onclick=()=>home();
+$('#gs').onclick=()=>shome();
+$('#tohub').onclick=hub;
+$('#stohub').onclick=hub;
+
+/* ---------- splitsen: startscherm ---------- */
+function shome(){
+  go('shome');
+  const t=$('#stiles');t.innerHTML='';
+  for(let i=2;i<=10;i++){
+    const b=document.createElement('button'),on=S.ssel.includes(i);
+    b.textContent=i;b.className='tile'+(on?' on':'');b.setAttribute('aria-pressed',on);
+    b.onclick=()=>{S.ssel=on?S.ssel.filter(x=>x!==i):[...S.ssel,i];save();shome()};
+    t.append(b);
+  }
+  document.querySelectorAll('#presets button').forEach(b=>{const n=+b.dataset.up;b.classList.toggle('on',S.ssel.length===n-1&&S.ssel.every(x=>x<=n))});
+  document.querySelectorAll('#smodes button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.smode));
+  $('#sper').value=S.sper;albLabel();
+  $('#sstart').disabled=!S.ssel.length;
+}
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{const n=+b.dataset.up;S.ssel=Array.from({length:n-1},(_,i)=>i+2);save();shome()});
+$('#sall').onclick=()=>{S.ssel=S.ssel.length===9?[]:[2,3,4,5,6,7,8,9,10];save();shome()};
+document.querySelectorAll('#smodes button').forEach(b=>b.onclick=()=>{S.smode=b.dataset.m;save();shome()});
+$('#sper').onchange=e=>{S.sper=+e.target.value;save()};
+$('#sstart').onclick=()=>{game='s';prog=0;asked=0;ok=0;retry=[];go('play');next()};
+
+/* ---------- startscherm ---------- */
+function home(){
+  go('home');
+  const t=$('#tiles');t.innerHTML='';
+  for(let i=1;i<=10;i++){
+    const b=document.createElement('button');
+    b.textContent=i;b.className='tile'+(S.sel.includes(i)?' on':'');
+    b.setAttribute('aria-pressed',S.sel.includes(i));
+    b.onclick=()=>{S.sel=S.sel.includes(i)?S.sel.filter(x=>x!==i):[...S.sel,i];save();home()};
+    t.append(b);
+  }
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+  $('#per').value=S.per;
+  albLabel();
+  $('#start').disabled=!S.sel.length;
+}
+$('#all').onclick=()=>{S.sel=S.sel.length===10?[]:[1,2,3,4,5,6,7,8,9,10];save();home()};
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();home()});
+$('#per').onchange=e=>{S.per=+e.target.value;save()};
+$('#start').onclick=()=>{game='t';prog=0;asked=0;ok=0;retry=[];go('play');next()};
+
+/* ---------- vuurwerk ---------- */
+const fx=$('#fx'),fc=fx.getContext('2d'),COL=['#ffcf00','#e3000b','#0055bf','#3dff7a','#ffffff','#ff8a00'];
+let P=[],raf=0;
+function fsize(){fx.width=innerWidth;fx.height=innerHeight}
+addEventListener('resize',fsize);fsize();
+function boom(x,y,n=34){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=COL[R(COL.length)];
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,v=2+Math.random()*4;
+    P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:i%3?c:COL[R(COL.length)]})}
+  if(!raf)raf=requestAnimationFrame(loop);
+}
+function loop(){
+  fc.clearRect(0,0,fx.width,fx.height);
+  P=P.filter(p=>p.l>0);
+  for(const p of P){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.07;p.vx*=.985;p.l-=.014;
+    fc.globalAlpha=Math.max(p.l,0);fc.fillStyle=p.c;fc.fillRect(p.x-3,p.y-3,6,6);
+  }
+  fc.globalAlpha=1;
+  raf=P.length?requestAnimationFrame(loop):0;
+  if(!raf)fc.clearRect(0,0,fx.width,fx.height);
+}
+
+/* ---------- oefenen ---------- */
+let q,inp='',prog=0,asked=0,ok=0,retry=[],fb=0,game='t';
+const per=()=>game==='s'?S.sper:S.per;
+function mk(){
+  const a=S.sel[R(S.sel.length)],b=1+R(10);
+  const m=S.mode==='mix'?(R(2)?'maal':'deel'):S.mode;
+  return m==='maal'?{t:`${a} × ${b} = `,a:a*b}:{t:`${a*b} : ${a} = `,a:b};
+}
+function mkS(){
+  const T=S.ssel[R(S.ssel.length)],a=R(T+1),b=T-a;
+  const m=S.smode==='mix'?(R(3)?'split':'sum'):S.smode;
+  const miss=m==='sum'?'t':(R(2)?'l':'r');
+  return {T,l:a,r:b,miss,a:miss==='t'?T:miss==='l'?a:b,fb:`${T} = ${a} + ${b}`};
+}
+function next(){
+  fb=0;inp='';asked++;
+  q=(retry.length&&retry[0].at<=asked)?retry.shift().q:(game==='s'?mkS():mk());
+  $('#msg').textContent='';$('#msg').className='';
+  render();
+}
+function render(){
+  $('#qbox').hidden=game==='s';$('#tree').hidden=game!=='s';
+  if(game==='s'){
+    const set=(id,v,m)=>{const e=$(id);e.textContent=m?(inp||'?'):v;e.classList.toggle('q',m)};
+    set('#tt',q.T,q.miss==='t');set('#tl',q.l,q.miss==='l');set('#tr',q.r,q.miss==='r');
+  }else{$('#q').textContent=q.t;$('#a').textContent=inp||'?'}
+  $('#sc').textContent=`Goed: ${ok}`;
+  const okb=$('.num .ok');okb.textContent=fb===2?'Volgende':'OK';okb.setAttribute('aria-label',fb===2?'Volgende som':'Bevestigen');
+  $('#bricks').innerHTML=Array.from({length:per()},(_,i)=>`<i class="${i<prog?'f':''}"></i>`).join('');
+}
+function submit(){
+  if(!inp||fb)return;
+  const t=asked,m=$('#msg');
+  if(+inp===q.a){
+    prog++;ok++;fb=1;m.textContent='Goed zo!';
+    const bx=($('#qbox').hidden?$('#tree'):$('#qbox')).getBoundingClientRect();
+    boom(bx.left+bx.width*(.2+.6*Math.random()),bx.top+bx.height/2);m.className='ok';render();
+    setTimeout(()=>{if(asked!==t)return;if(prog>=per()){prog=0;reward()}else next()},550);
+  }else{
+    fb=2;m.textContent=`Bijna! ${q.fb||q.t+q.a}`;m.className='bad';
+    retry.push({q,at:asked+3});render();
+  }
+}
+function press(k){
+  if(fb===1)return;
+  if(fb===2){if(k==='ok')next();return}
+  if(k==='ok')submit();
+  else if(k==='del')inp=inp.slice(0,-1);
+  else if(inp.length<3)inp+=k;
+  render();
+}
+(function(){
+  const n=$('#num');
+  [1,2,3,4,5,6,7,8,9,'del',0,'ok'].forEach(k=>{
+    const b=document.createElement('button');
+    b.textContent=k==='del'?'⌫':k==='ok'?'OK':k;
+    b.className=k==='del'?'del':k==='ok'?'ok':'';
+    b.setAttribute('aria-label',k==='del'?'Wissen':k==='ok'?'Bevestigen':k);
+    b.onclick=()=>press(String(k));n.append(b);
+  });
+})();
+$('#stop').onclick=()=>game==='s'?shome():home();
+
+/* ---------- beloning ---------- */
+let cur=0;
+function reward(){
+  const lock=F.map((_,i)=>i).filter(i=>!has(i));
+  if(!lock.length){next();return}
+  cur=lock[R(lock.length)];S.un.push(F[cur].n);save();
+  $('#rf').innerHTML=fig(F[cur]);$('#rn').textContent=F[cur].n;
+  $('#rew').hidden=false;
+  [0,250,500,750].forEach(t=>setTimeout(()=>boom(innerWidth*(.15+.7*Math.random()),innerHeight*(.2+.4*Math.random()),44),t));
+}
+$('#rsnake').onclick=()=>{$('#rew').hidden=true;snake(cur)};
+$('#rskip').onclick=()=>{$('#rew').hidden=true;next()};
+
+/* ---------- album ---------- */
+let backTo='hub';
+function album(from){
+  if(from)backTo=from;
+  go('album');
+  $('#atitle').textContent=`Mijn album (${S.un.length}/${F.length})`;
+  const g=$('#grid');g.innerHTML='';
+  F.forEach((f,i)=>{
+    const own=has(i),b=document.createElement('button');
+    b.className='st'+(own?'':' lock');
+    b.innerHTML=fig(f)+`<div>${own?f.n:'?'}</div>`;
+    if(own)b.onclick=()=>info(i);else b.disabled=true;
+    g.append(b);
+  });
+}
+let ci=0;
+function info(i){
+  ci=i;$('#if').innerHTML=fig(F[i]);$('#in').textContent=F[i].n;$('#id').textContent=F[i].d||D[F[i].n]||'';
+  $('#info').hidden=false;$('#isnake').focus();
+}
+$('#isnake').onclick=()=>{$('#info').hidden=true;snake(ci,1)};
+$('#iclose').onclick=()=>{$('#info').hidden=true};
+$('#back').onclick=()=>({hub,home,shome})[backTo]();
+
+/* ---------- Snake ---------- */
+const COLS=30,ROWS=24,C=20,STEP_MS=400;
+const cv=$('#cv');
+cv.width=COLS*C;
+cv.height=ROWS*C;
+const cx=cv.getContext('2d');
+let g,tm;
+function food(){
+  do{g.food={x:R(COLS),y:R(ROWS)}}while(g.b.some(s=>s.x===g.food.x&&s.y===g.food.y));
+}
+function snake(i,alb){
+  go('snake');$('#sover').hidden=true;
+  const x=Math.floor(COLS/2),y=Math.floor(ROWS/2);
+  g={alb,i,f:F[i],b:[{x,y},{x:x-1,y},{x:x-2,y}],d:{x:1,y:0},nd:{x:1,y:0},sc:0};
+  food();$('#ss').textContent='Score: 0';
+  clearInterval(tm);
+  let n=3;
+  const cd=()=>{
+    draw();
+    if(n===0){tm=setInterval(step,STEP_MS);return}
+    cx.fillStyle='#000a';cx.fillRect(0,0,cv.width,cv.height);
+    cx.fillStyle='#ffcf00';cx.font='bold 110px "Trebuchet MS",Verdana,sans-serif';
+    cx.textAlign='center';cx.textBaseline='middle';cx.fillText(n,cv.width/2,cv.height/2);
+    n--;tm=setTimeout(cd,900);
+  };
+  cd();
+}
+function dir(x,y){if(g&&(x!==-g.d.x||y!==-g.d.y))g.nd={x,y}}
+function step(){
+  g.d=g.nd;
+  const h={x:g.b[0].x+g.d.x,y:g.b[0].y+g.d.y};
+  if(h.x<0||h.y<0||h.x>=COLS||h.y>=ROWS||g.b.some(s=>s.x===h.x&&s.y===h.y)){
+    clearInterval(tm);$('#sres').textContent=`Je score: ${g.sc}`;$('#sover').hidden=false;return;
+  }
+  g.b.unshift(h);
+  if(h.x===g.food.x&&h.y===g.food.y){g.sc++;$('#ss').textContent='Score: '+g.sc;food()}else g.b.pop();
+  draw();
+}
+function draw(){
+  cx.fillStyle='#1d2d50';cx.fillRect(0,0,cv.width,cv.height);
+  cx.fillStyle='#24386a';
+  for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++)if((x+y)%2)cx.fillRect(x*C,y*C,C,C);
+  cx.fillStyle='#ffcf00';cx.beginPath();cx.arc(g.food.x*C+10,g.food.y*C+10,7,0,7);cx.fill();
+  cx.fillStyle='#fff8';cx.beginPath();cx.arc(g.food.x*C+8,g.food.y*C+8,2.5,0,7);cx.fill();
+  g.b.forEach((s,k)=>{
+    cx.fillStyle=g.f.c;cx.strokeStyle='#000a';cx.lineWidth=2;
+    cx.beginPath();cx.roundRect(s.x*C+1,s.y*C+1,C-2,C-2,k?4:7);cx.fill();cx.stroke();
+    if(k){cx.fillStyle='#0003';cx.beginPath();cx.arc(s.x*C+10,s.y*C+10,4,0,7);cx.fill()}
+  });
+  const h=g.b[0];cx.fillStyle='#fff';
+  [[-4,-3],[4,-3]].forEach(([a,b])=>{cx.beginPath();cx.arc(h.x*C+10+a,h.y*C+10+b,3,0,7);cx.fill()});
+  cx.fillStyle='#222';
+  [[-4,-3],[4,-3]].forEach(([a,b])=>{cx.beginPath();cx.arc(h.x*C+10+a+g.d.x,h.y*C+10+b+g.d.y,1.5,0,7);cx.fill()});
+}
+document.querySelectorAll('.dp button').forEach(b=>b.onclick=()=>{const [x,y]=b.dataset.d.split(',').map(Number);dir(x,y)});
+let tx,ty;
+cv.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+cv.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+  Math.abs(dx)>Math.abs(dy)?dir(dx>0?1:-1,0):dir(0,dy>0?1:-1);
+});
+$('#again').onclick=()=>snake(g.i,g.alb);
+function leave(){clearInterval(tm);$('#sover').hidden=true;if(g.alb)album();else{go('play');next()}}
+$('#cont').onclick=leave;
+$('#sstop').onclick=leave;
+
+/* ---------- toetsenbord ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('#info').hidden){$('#info').hidden=true;return}
+  if(!$('#play').hidden&&$('#rew').hidden){
+    if(/^\d$/.test(e.key))press(e.key);
+    else if(e.key==='Backspace')press('del');
+    else if(e.key==='Enter')press('ok');
+  }else if(!$('#snake').hidden){
+    const m={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]}[e.key];
+    if(m){e.preventDefault();dir(...m)}
+  }
+});
+
+start();
+</script>
+</body>
+</html>
